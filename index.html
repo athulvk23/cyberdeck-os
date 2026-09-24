@@ -1,0 +1,2628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OmniOS // Cyberdeck 2088</title>
+  <style>
+    /* ==========================================================================
+       OmniOS Cyberdeck 2088 - Core Stylesheet
+       ========================================================================== */
+    :root {
+      --bg-base: #06080d;
+      --bg-surface: rgba(13, 17, 27, 0.82);
+      --bg-surface-elevated: rgba(22, 28, 45, 0.88);
+      --border-color: rgba(0, 243, 255, 0.3);
+      --border-glow: 0 0 15px rgba(0, 243, 255, 0.25);
+      --text-main: #e2f1f8;
+      --text-muted: #6b8ba4;
+      --accent-cyan: #00f3ff;
+      --accent-magenta: #ff0055;
+      --accent-amber: #ffaa00;
+      --accent-green: #00ff66;
+      --accent-purple: #9d4edd;
+      --titlebar-bg: linear-gradient(90deg, rgba(0, 243, 255, 0.15) 0%, rgba(13, 17, 27, 0.95) 100%);
+      --taskbar-bg: rgba(8, 10, 16, 0.92);
+      --font-mono: 'Consolas', 'Courier New', monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* THEME: Matrix Terminal */
+    body.theme-matrix {
+      --bg-base: #020803;
+      --bg-surface: rgba(4, 18, 6, 0.85);
+      --bg-surface-elevated: rgba(6, 28, 10, 0.9);
+      --border-color: rgba(0, 255, 102, 0.4);
+      --border-glow: 0 0 15px rgba(0, 255, 102, 0.3);
+      --text-main: #b8ffcc;
+      --text-muted: #3a824e;
+      --accent-cyan: #00ff66;
+      --accent-magenta: #55ff00;
+      --titlebar-bg: linear-gradient(90deg, rgba(0, 255, 102, 0.2) 0%, rgba(4, 18, 6, 0.95) 100%);
+    }
+
+    /* THEME: Synthwave 84 */
+    body.theme-synthwave {
+      --bg-base: #110524;
+      --bg-surface: rgba(28, 11, 48, 0.85);
+      --bg-surface-elevated: rgba(45, 16, 75, 0.9);
+      --border-color: rgba(255, 0, 128, 0.4);
+      --border-glow: 0 0 15px rgba(255, 0, 128, 0.3);
+      --text-main: #ffe6ff;
+      --text-muted: #b37bb8;
+      --accent-cyan: #ff007f;
+      --accent-magenta: #00f7ff;
+      --accent-amber: #ffe600;
+      --titlebar-bg: linear-gradient(90deg, rgba(255, 0, 128, 0.25) 0%, rgba(28, 11, 48, 0.95) 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 13px;
+    }
+
+    /* Background Cyber Grid */
+    #desktop-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Scanlines Overlay */
+    .scanlines {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+                  linear-gradient(90deg, rgba(255, 0, 0, 0.02), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.02));
+      background-size: 100% 3px, 6px 100%;
+      opacity: 0.7;
+    }
+
+    /* Desktop Workspace */
+    #workspace {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 42px;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    /* Desktop Icons Grid */
+    .desktop-icons {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      z-index: 12;
+    }
+
+    .desktop-icon {
+      width: 76px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .desktop-icon:hover {
+      background: rgba(0, 243, 255, 0.1);
+      border-color: var(--border-color);
+      box-shadow: var(--border-glow);
+      transform: translateY(-2px);
+    }
+
+    .desktop-icon-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-color);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      font-size: 20px;
+    }
+
+    .desktop-icon-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-align: center;
+      color: var(--text-main);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+      letter-spacing: 0.5px;
+    }
+
+    /* Windows */
+    .os-window {
+      position: absolute;
+      background: var(--bg-surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.75), var(--border-glow);
+      display: flex;
+      flex-direction: column;
+      min-width: 320px;
+      min-height: 220px;
+      z-index: 20;
+      transition: box-shadow 0.2s, border-color 0.2s;
+    }
+
+    .os-window.active {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.85), 0 0 22px rgba(0, 243, 255, 0.35);
+    }
+
+    .os-window.minimized {
+      display: none !important;
+    }
+
+    .window-titlebar {
+      height: 34px;
+      background: var(--titlebar-bg);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      cursor: grab;
+      border-top-left-radius: 7px;
+      border-top-right-radius: 7px;
+    }
+
+    .window-titlebar:active {
+      cursor: grabbing;
+    }
+
+    .window-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+    }
+
+    .window-controls {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .win-btn {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: bold;
+      transition: transform 0.15s;
+    }
+
+    .win-btn:hover {
+      transform: scale(1.15);
+    }
+
+    .win-btn-close { background: #ff4757; }
+    .win-btn-min { background: #ffa502; }
+    .win-btn-max { background: #2ed573; }
+
+    .window-content {
+      flex: 1;
+      overflow: auto;
+      padding: 12px;
+      position: relative;
+      color: var(--text-main);
+    }
+
+    /* Window Resize Handle */
+    .window-resizer {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 14px;
+      height: 14px;
+      cursor: se-resize;
+      background: linear-gradient(135deg, transparent 50%, var(--accent-cyan) 50%);
+      opacity: 0.5;
+      border-bottom-right-radius: 6px;
+    }
+
+    .window-resizer:hover {
+      opacity: 1;
+    }
+
+    /* ==========================================================================
+       Taskbar & HUD
+       ========================================================================== */
+    #taskbar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 42px;
+      background: var(--taskbar-bg);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-color);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+    }
+
+    .taskbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .start-menu-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, rgba(0, 243, 255, 0.2), rgba(0, 243, 255, 0.05));
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+      transition: all 0.2s;
+    }
+
+    .start-menu-btn:hover {
+      background: var(--accent-cyan);
+      color: #000;
+      box-shadow: 0 0 18px var(--accent-cyan);
+    }
+
+    .taskbar-tasks {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .taskbar-tab {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 5px 12px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .taskbar-tab:hover {
+      background: rgba(0, 243, 255, 0.1);
+      color: var(--text-main);
+      border-color: var(--border-color);
+    }
+
+    .taskbar-tab.active {
+      background: rgba(0, 243, 255, 0.18);
+      color: var(--accent-cyan);
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 8px rgba(0, 243, 255, 0.3);
+    }
+
+    .taskbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .hud-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .hud-chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 8px var(--accent-green);
+      animation: pulseDot 2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .hud-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text-main);
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      transition: all 0.2s;
+    }
+
+    .hud-btn:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+      background: rgba(0, 243, 255, 0.08);
+    }
+
+    /* Start Menu Drawer */
+    #start-menu {
+      position: absolute;
+      bottom: 48px;
+      left: 10px;
+      width: 280px;
+      background: var(--bg-surface-elevated);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.8), var(--border-glow);
+      z-index: 101;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .start-menu-header {
+      padding: 12px;
+      background: var(--titlebar-bg);
+      border-bottom: 1px solid var(--border-color);
+      font-family: var(--font-mono);
+      font-weight: bold;
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .start-menu-list {
+      display: flex;
+      flex-direction: column;
+      padding: 8px 0;
+    }
+
+    .start-menu-item {
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      color: var(--text-main);
+      transition: all 0.15s;
+    }
+
+    .start-menu-item:hover {
+      background: rgba(0, 243, 255, 0.15);
+      color: var(--accent-cyan);
+      padding-left: 20px;
+    }
+
+    /* Custom Form Controls */
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.15);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      cursor: pointer;
+      box-shadow: 0 0 8px var(--accent-cyan);
+    }
+
+    .btn-cyber {
+      background: rgba(0, 243, 255, 0.12);
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      padding: 6px 14px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-cyber:hover {
+      background: var(--accent-cyan);
+      color: #000;
+      box-shadow: 0 0 14px var(--accent-cyan);
+    }
+
+    .btn-cyber.danger {
+      background: rgba(255, 0, 85, 0.12);
+      border-color: var(--accent-magenta);
+      color: var(--accent-magenta);
+    }
+
+    .btn-cyber.danger:hover {
+      background: var(--accent-magenta);
+      color: #fff;
+      box-shadow: 0 0 14px var(--accent-magenta);
+    }
+
+    /* ==========================================================================
+       APPLICATION 1: Neural Nexus Simulator
+       ========================================================================== */
+    .nexus-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      gap: 10px;
+    }
+
+    .nexus-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .nexus-canvas-wrapper {
+      flex: 1;
+      position: relative;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: #020408;
+      overflow: hidden;
+      min-height: 280px;
+    }
+
+    #nexus-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ==========================================================================
+       APPLICATION 2: CyberSynth 84
+       ========================================================================== */
+    .synth-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      gap: 12px;
+    }
+
+    .synth-header-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .synth-panel {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .synth-panel-title {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 4px;
+    }
+
+    .synth-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .synth-scope-box {
+      height: 80px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: #020408;
+      overflow: hidden;
+    }
+
+    #synth-scope-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Keyboard Layout */
+    .synth-keyboard {
+      position: relative;
+      height: 130px;
+      display: flex;
+      user-select: none;
+      padding-top: 10px;
+    }
+
+    .synth-white-key {
+      flex: 1;
+      height: 100%;
+      background: #f0f3f8;
+      border: 1px solid #1a1e28;
+      border-radius: 0 0 5px 5px;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #333;
+      font-weight: bold;
+      transition: background 0.08s;
+      z-index: 1;
+    }
+
+    .synth-white-key.active, .synth-white-key:active {
+      background: var(--accent-cyan) !important;
+      box-shadow: 0 0 15px var(--accent-cyan);
+      color: #000;
+    }
+
+    .synth-black-key {
+      position: absolute;
+      width: 6.5%;
+      height: 60%;
+      background: #11141c;
+      border: 1px solid #333;
+      border-radius: 0 0 4px 4px;
+      cursor: pointer;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 4px;
+      font-family: var(--font-mono);
+      font-size: 8px;
+      color: #bbb;
+      transition: background 0.08s;
+    }
+
+    .synth-black-key.active, .synth-black-key:active {
+      background: var(--accent-magenta) !important;
+      box-shadow: 0 0 15px var(--accent-magenta);
+      color: #fff;
+    }
+
+    /* ==========================================================================
+       APPLICATION 3: Matrix Breach Hacking Game
+       ========================================================================== */
+    .breach-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      gap: 10px;
+    }
+
+    .breach-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      font-family: var(--font-mono);
+    }
+
+    .breach-arena {
+      flex: 1;
+      position: relative;
+      background: #020509;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 280px;
+    }
+
+    #breach-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ==========================================================================
+       APPLICATION 4: QuikShell Terminal
+       ========================================================================== */
+    .terminal-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      font-family: var(--font-mono);
+      background: #04070c;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 243, 255, 0.2);
+      padding: 10px;
+      color: #5af78e;
+      overflow: hidden;
+    }
+
+    .terminal-output {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      line-height: 1.45;
+      padding-right: 6px;
+      word-break: break-all;
+    }
+
+    .terminal-prompt-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .terminal-prompt-prefix {
+      color: var(--accent-cyan);
+      font-weight: bold;
+    }
+
+    .terminal-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    /* ==========================================================================
+       APPLICATION 5: AlgoLife Simulator
+       ========================================================================== */
+    .life-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      gap: 10px;
+    }
+
+    .life-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 8px;
+      border-radius: 6px;
+    }
+
+    .life-canvas-box {
+      flex: 1;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: #000;
+      overflow: hidden;
+      min-height: 250px;
+    }
+
+    #life-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+  </style>
+</head>
+<body class="theme-cyberpunk">
+
+  <!-- Desktop Interactive Canvas -->
+  <canvas id="desktop-canvas"></canvas>
+
+  <!-- CRT Scanlines Effect Overlay -->
+  <div class="scanlines"></div>
+
+  <!-- Desktop Workspace -->
+  <main id="workspace">
+    <!-- Desktop Icons -->
+    <div class="desktop-icons">
+      <div class="desktop-icon" onclick="OmniWM.open('win-nexus')">
+        <div class="desktop-icon-badge">⚡</div>
+        <div class="desktop-icon-label">Neural<br>Nexus</div>
+      </div>
+      <div class="desktop-icon" onclick="OmniWM.open('win-synth')">
+        <div class="desktop-icon-badge">🎹</div>
+        <div class="desktop-icon-label">CyberSynth<br>84</div>
+      </div>
+      <div class="desktop-icon" onclick="OmniWM.open('win-breach')">
+        <div class="desktop-icon-badge">🛡️</div>
+        <div class="desktop-icon-label">Matrix<br>Breach</div>
+      </div>
+      <div class="desktop-icon" onclick="OmniWM.open('win-terminal')">
+        <div class="desktop-icon-badge">💻</div>
+        <div class="desktop-icon-label">QuikShell<br>CLI</div>
+      </div>
+      <div class="desktop-icon" onclick="OmniWM.open('win-life')">
+        <div class="desktop-icon-badge">🧬</div>
+        <div class="desktop-icon-label">AlgoLife<br>Lab</div>
+      </div>
+    </div>
+
+    <!-- WINDOW 1: Neural Nexus Simulator -->
+    <div id="win-nexus" class="os-window" style="top: 30px; left: 120px; width: 620px; height: 460px;">
+      <div class="window-titlebar" onmousedown="OmniWM.startDrag(event, 'win-nexus')">
+        <div class="window-title">
+          <span>⚡</span> NEURAL NEXUS // KINETIC SIMULATOR
+        </div>
+        <div class="window-controls">
+          <button class="win-btn win-btn-min" onclick="OmniWM.minimize('win-nexus')"></button>
+          <button class="win-btn win-btn-max" onclick="OmniWM.maximize('win-nexus')"></button>
+          <button class="win-btn win-btn-close" onclick="OmniWM.close('win-nexus')"></button>
+        </div>
+      </div>
+      <div class="window-content">
+        <div class="nexus-container">
+          <div class="nexus-toolbar">
+            <button class="btn-cyber" onclick="NexusEngine.setMode('neural')">Neural Net</button>
+            <button class="btn-cyber" onclick="NexusEngine.setMode('vortex')">Gravity Vortex</button>
+            <button class="btn-cyber" onclick="NexusEngine.setMode('matrix')">Matrix Rain</button>
+            <button class="btn-cyber" onclick="NexusEngine.triggerPulse()">Fire Pulse</button>
+            <button class="btn-cyber danger" onclick="NexusEngine.reset()">Reset Core</button>
+            <span style="font-family: var(--font-mono); font-size: 11px; margin-left: auto; color: var(--accent-cyan);" id="nexus-stat">Nodes: 18 | Synapses: 32</span>
+          </div>
+          <div class="nexus-canvas-wrapper" id="nexus-wrapper">
+            <canvas id="nexus-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="window-resizer" onmousedown="OmniWM.startResize(event, 'win-nexus')"></div>
+    </div>
+
+    <!-- WINDOW 2: CyberSynth 84 -->
+    <div id="win-synth" class="os-window" style="top: 60px; left: 180px; width: 640px; height: 450px;">
+      <div class="window-titlebar" onmousedown="OmniWM.startDrag(event, 'win-synth')">
+        <div class="window-title">
+          <span>🎹</span> CYBERSYNTH 84 // POLYPHONIC AUDIO ENGINE
+        </div>
+        <div class="window-controls">
+          <button class="win-btn win-btn-min" onclick="OmniWM.minimize('win-synth')"></button>
+          <button class="win-btn win-btn-max" onclick="OmniWM.maximize('win-synth')"></button>
+          <button class="win-btn win-btn-close" onclick="OmniWM.close('win-synth')"></button>
+        </div>
+      </div>
+      <div class="window-content">
+        <div class="synth-container">
+          <div class="synth-header-grid">
+            <!-- Oscillator & Filter -->
+            <div class="synth-panel">
+              <div class="synth-panel-title">Waveform & Filter</div>
+              <div class="synth-row">
+                <span>Wave Shape</span>
+                <select id="synth-wave" class="btn-cyber" style="padding: 2px 6px;" onchange="SynthEngine.setWave(this.value)">
+                  <option value="sawtooth">Sawtooth</option>
+                  <option value="square">Square</option>
+                  <option value="triangle">Triangle</option>
+                  <option value="sine">Sine</option>
+                </select>
+              </div>
+              <div class="synth-row">
+                <span>Cutoff: <span id="val-cutoff">2400</span>Hz</span>
+                <input type="range" id="synth-cutoff" min="200" max="8000" value="2400" oninput="SynthEngine.setCutoff(this.value)">
+              </div>
+              <div class="synth-row">
+                <span>Resonance: <span id="val-q">4</span></span>
+                <input type="range" id="synth-resonance" min="0" max="15" value="4" oninput="SynthEngine.setResonance(this.value)">
+              </div>
+            </div>
+
+            <!-- ADSR Envelope -->
+            <div class="synth-panel">
+              <div class="synth-panel-title">ADSR Envelope & Sequencer</div>
+              <div class="synth-row">
+                <span>Attack: <span id="val-attack">0.05</span>s</span>
+                <input type="range" id="synth-attack" min="0.01" max="1" step="0.01" value="0.05" oninput="SynthEngine.setAttack(this.value)">
+              </div>
+              <div class="synth-row">
+                <span>Release: <span id="val-release">0.4</span>s</span>
+                <input type="range" id="synth-release" min="0.05" max="2" step="0.05" value="0.4" oninput="SynthEngine.setRelease(this.value)">
+              </div>
+              <div class="synth-row" style="margin-top: 4px;">
+                <button class="btn-cyber" id="synth-seq-btn" onclick="SynthEngine.toggleSequencer()">Play Arp Sequence</button>
+                <select id="synth-preset" class="btn-cyber" style="padding: 2px 6px;" onchange="SynthEngine.selectPreset(this.value)">
+                  <option value="bladerunner">Blade Runner Bass</option>
+                  <option value="neonhorizon">Neon Horizon</option>
+                  <option value="cyberchase">Cyber Chase</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Oscilloscope Visualizer -->
+          <div class="synth-scope-box">
+            <canvas id="synth-scope-canvas"></canvas>
+          </div>
+
+          <!-- Piano Keys -->
+          <div class="synth-keyboard" id="synth-keyboard">
+            <!-- Generated dynamically via JS -->
+          </div>
+        </div>
+      </div>
+      <div class="window-resizer" onmousedown="OmniWM.startResize(event, 'win-synth')"></div>
+    </div>
+
+    <!-- WINDOW 3: Matrix Breach Hacking Game -->
+    <div id="win-breach" class="os-window" style="top: 80px; left: 240px; width: 580px; height: 460px;">
+      <div class="window-titlebar" onmousedown="OmniWM.startDrag(event, 'win-breach')">
+        <div class="window-title">
+          <span>🛡️</span> MATRIX BREACH // CYBER INTRUSION PROTOCOL
+        </div>
+        <div class="window-controls">
+          <button class="win-btn win-btn-min" onclick="OmniWM.minimize('win-breach')"></button>
+          <button class="win-btn win-btn-max" onclick="OmniWM.maximize('win-breach')"></button>
+          <button class="win-btn win-btn-close" onclick="OmniWM.close('win-breach')"></button>
+        </div>
+      </div>
+      <div class="window-content">
+        <div class="breach-container">
+          <div class="breach-hud">
+            <div>TARGET: <span style="color: var(--accent-magenta);" id="breach-target">ARASAKA CORE</span></div>
+            <div>SECURITY ICE: <span style="color: var(--accent-amber);" id="breach-ice">LAYER 1/3</span></div>
+            <div>SCORE: <span style="color: var(--accent-cyan);" id="breach-score">0000</span></div>
+            <div>INTEGRITY: <span style="color: var(--accent-green);" id="breach-health">100%</span></div>
+          </div>
+          <div class="breach-arena" id="breach-wrapper">
+            <canvas id="breach-canvas"></canvas>
+          </div>
+          <div style="display: flex; gap: 8px; justify-content: space-between; align-items: center;">
+            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);">
+              Controls: Move Mouse / Arrow Keys to steer Deflector Paddle. Click to fire counter-probes.
+            </span>
+            <button class="btn-cyber" onclick="BreachGame.start()">Start Breach</button>
+          </div>
+        </div>
+      </div>
+      <div class="window-resizer" onmousedown="OmniWM.startResize(event, 'win-breach')"></div>
+    </div>
+
+    <!-- WINDOW 4: QuikShell Terminal -->
+    <div id="win-terminal" class="os-window" style="top: 100px; left: 300px; width: 560px; height: 380px;">
+      <div class="window-titlebar" onmousedown="OmniWM.startDrag(event, 'win-terminal')">
+        <div class="window-title">
+          <span>💻</span> QUIKSHELL // HOST CLI TERMINAL
+        </div>
+        <div class="window-controls">
+          <button class="win-btn win-btn-min" onclick="OmniWM.minimize('win-terminal')"></button>
+          <button class="win-btn win-btn-max" onclick="OmniWM.maximize('win-terminal')"></button>
+          <button class="win-btn win-btn-close" onclick="OmniWM.close('win-terminal')"></button>
+        </div>
+      </div>
+      <div class="window-content" style="padding: 6px;">
+        <div class="terminal-container">
+          <div class="terminal-output" id="term-output">
+            <div>OmniOS [Version 2088.4.11-PROD]</div>
+            <div>(c) 2088 Antigravity Core Systems. All rights reserved.</div>
+            <div>Type <span style="color: var(--accent-cyan); font-weight: bold;">help</span> to inspect quantum subroutines.</div>
+            <br>
+          </div>
+          <div class="terminal-prompt-row">
+            <span class="terminal-prompt-prefix">deck@omnios:~$</span>
+            <input type="text" id="term-input" class="terminal-input" autocomplete="off" spellcheck="false" placeholder="enter command...">
+          </div>
+        </div>
+      </div>
+      <div class="window-resizer" onmousedown="OmniWM.startResize(event, 'win-terminal')"></div>
+    </div>
+
+    <!-- WINDOW 5: AlgoLife Lab -->
+    <div id="win-life" class="os-window" style="top: 120px; left: 360px; width: 540px; height: 420px;">
+      <div class="window-titlebar" onmousedown="OmniWM.startDrag(event, 'win-life')">
+        <div class="window-title">
+          <span>🧬</span> ALGOLIFE LAB // CELLULAR EVOLUTION
+        </div>
+        <div class="window-controls">
+          <button class="win-btn win-btn-min" onclick="OmniWM.minimize('win-life')"></button>
+          <button class="win-btn win-btn-max" onclick="OmniWM.maximize('win-life')"></button>
+          <button class="win-btn win-btn-close" onclick="OmniWM.close('win-life')"></button>
+        </div>
+      </div>
+      <div class="window-content">
+        <div class="life-container">
+          <div class="life-controls">
+            <button class="btn-cyber" id="life-play-btn" onclick="LifeLab.togglePlay()">Start Evolution</button>
+            <button class="btn-cyber" onclick="LifeLab.step()">Step 1</button>
+            <button class="btn-cyber danger" onclick="LifeLab.clear()">Clear</button>
+            <button class="btn-cyber" onclick="LifeLab.seedRandom()">Random Seed</button>
+            <button class="btn-cyber" onclick="LifeLab.seedPattern('gosper')">Glider Gun</button>
+            <span style="font-family: var(--font-mono); font-size: 11px; margin-left: auto; color: var(--accent-green);" id="life-stats">Gen: 0 | Alive: 0</span>
+          </div>
+          <div class="life-canvas-box" id="life-wrapper">
+            <canvas id="life-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="window-resizer" onmousedown="OmniWM.startResize(event, 'win-life')"></div>
+    </div>
+  </main>
+
+  <!-- Start Menu Drawer -->
+  <div id="start-menu">
+    <div class="start-menu-header">
+      <span>OMNIOS CORE 2088</span>
+      <span style="font-size: 9px; color: var(--accent-green);">ONLINE</span>
+    </div>
+    <div class="start-menu-list">
+      <div class="start-menu-item" onclick="OmniWM.open('win-nexus'); OmniWM.toggleStart();">
+        <span>⚡</span> Neural Nexus Simulator
+      </div>
+      <div class="start-menu-item" onclick="OmniWM.open('win-synth'); OmniWM.toggleStart();">
+        <span>🎹</span> CyberSynth 84
+      </div>
+      <div class="start-menu-item" onclick="OmniWM.open('win-breach'); OmniWM.toggleStart();">
+        <span>🛡️</span> Matrix Breach Hacking Game
+      </div>
+      <div class="start-menu-item" onclick="OmniWM.open('win-terminal'); OmniWM.toggleStart();">
+        <span>💻</span> QuikShell CLI
+      </div>
+      <div class="start-menu-item" onclick="OmniWM.open('win-life'); OmniWM.toggleStart();">
+        <span>🧬</span> AlgoLife Lab
+      </div>
+      <div style="border-top: 1px solid rgba(255, 255, 255, 0.08); margin: 4px 0;"></div>
+      <div class="start-menu-item" onclick="OmniWM.cycleTheme(); OmniWM.toggleStart();">
+        <span>🎨</span> Switch Desktop Theme
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Taskbar -->
+  <footer id="taskbar">
+    <div class="taskbar-left">
+      <button class="start-menu-btn" onclick="OmniWM.toggleStart()">
+        <span>✦</span> OMNI-OS
+      </button>
+      <div class="taskbar-tasks" id="taskbar-tasks"></div>
+    </div>
+    <div class="taskbar-right">
+      <button class="hud-btn" onclick="OmniAudio.toggleMute()" id="mute-btn">🔊 AUDIO ON</button>
+      <button class="hud-btn" onclick="OmniWM.cycleTheme()">🎨 THEME</button>
+      <div class="hud-chip">
+        <div class="hud-chip-dot"></div>
+        <span id="sys-fps">60 FPS</span>
+      </div>
+      <div class="hud-chip" id="sys-clock">10:59:00 AM</div>
+    </div>
+  </footer>
+
+  <!-- ==========================================================================
+       OmniOS Core JavaScript Engine
+       ========================================================================== -->
+  <script>
+    /* ==========================================================================
+       1. Procedural Audio Engine (Web Audio API)
+       ========================================================================== */
+    const OmniAudio = (function () {
+      let ctx = null;
+      let isMuted = false;
+      let masterGain = null;
+
+      function getContext() {
+        if (!ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            ctx = new AudioContext();
+            masterGain = ctx.createGain();
+            masterGain.gain.setValueAtTime(0.3, ctx.currentTime);
+            masterGain.connect(ctx.destination);
+          }
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume();
+        }
+        return ctx;
+      }
+
+      function playTone(freq, type = 'sine', duration = 0.1, gainVal = 0.2) {
+        if (isMuted) return;
+        const c = getContext();
+        if (!c) return;
+        try {
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, c.currentTime);
+
+          gain.gain.setValueAtTime(gainVal, c.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + duration);
+
+          osc.connect(gain);
+          gain.connect(masterGain);
+
+          osc.start();
+          osc.stop(c.currentTime + duration);
+        } catch (e) {
+          console.warn('Audio playback error', e);
+        }
+      }
+
+      return {
+        getContext,
+        playClick: () => playTone(1200, 'triangle', 0.04, 0.08),
+        playOpen: () => {
+          if (isMuted) return;
+          const c = getContext();
+          if (!c) return;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(300, c.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(800, c.currentTime + 0.12);
+          gain.gain.setValueAtTime(0.12, c.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.12);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start();
+          osc.stop(c.currentTime + 0.12);
+        },
+        playClose: () => {
+          if (isMuted) return;
+          const c = getContext();
+          if (!c) return;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(600, c.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(150, c.currentTime + 0.1);
+          gain.gain.setValueAtTime(0.12, c.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.1);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start();
+          osc.stop(c.currentTime + 0.1);
+        },
+        playBlip: (freq = 880) => playTone(freq, 'sine', 0.06, 0.15),
+        toggleMute: () => {
+          isMuted = !isMuted;
+          const btn = document.getElementById('mute-btn');
+          if (btn) btn.textContent = isMuted ? '🔇 AUDIO OFF' : '🔊 AUDIO ON';
+          if (masterGain && ctx) {
+            masterGain.gain.setValueAtTime(isMuted ? 0 : 0.3, ctx.currentTime);
+          }
+        },
+        isMuted: () => isMuted,
+        masterGain: () => masterGain
+      };
+    })();
+
+    /* ==========================================================================
+       2. Window Manager (OmniWM)
+       ========================================================================== */
+    const OmniWM = (function () {
+      let topZ = 100;
+      const windows = ['win-nexus', 'win-synth', 'win-breach', 'win-terminal', 'win-life'];
+      let dragTarget = null;
+      let resizeTarget = null;
+      let dragOffset = { x: 0, y: 0 };
+      let initialSize = { w: 0, h: 0, x: 0, y: 0 };
+
+      const themes = ['theme-cyberpunk', 'theme-matrix', 'theme-synthwave'];
+      let currentThemeIdx = 0;
+
+      function focus(winId) {
+        const el = document.getElementById(winId);
+        if (!el) return;
+        topZ += 2;
+        el.style.zIndex = topZ;
+        document.querySelectorAll('.os-window').forEach(w => w.classList.remove('active'));
+        el.classList.add('active');
+        updateTaskbar();
+      }
+
+      function open(winId) {
+        const el = document.getElementById(winId);
+        if (!el) return;
+        el.classList.remove('minimized');
+        el.style.display = 'flex';
+        focus(winId);
+        OmniAudio.playOpen();
+      }
+
+      function close(winId) {
+        const el = document.getElementById(winId);
+        if (!el) return;
+        el.style.display = 'none';
+        OmniAudio.playClose();
+        updateTaskbar();
+      }
+
+      function minimize(winId) {
+        const el = document.getElementById(winId);
+        if (!el) return;
+        el.classList.add('minimized');
+        OmniAudio.playClick();
+        updateTaskbar();
+      }
+
+      function maximize(winId) {
+        const el = document.getElementById(winId);
+        if (!el) return;
+        if (el.dataset.maximized === 'true') {
+          el.style.top = el.dataset.prevTop;
+          el.style.left = el.dataset.prevLeft;
+          el.style.width = el.dataset.prevWidth;
+          el.style.height = el.dataset.prevHeight;
+          el.dataset.maximized = 'false';
+        } else {
+          el.dataset.prevTop = el.style.top;
+          el.dataset.prevLeft = el.style.left;
+          el.dataset.prevWidth = el.style.width;
+          el.dataset.prevHeight = el.style.height;
+          el.style.top = '10px';
+          el.style.left = '10px';
+          el.style.width = 'calc(100% - 20px)';
+          el.style.height = 'calc(100% - 65px)';
+          el.dataset.maximized = 'true';
+        }
+        focus(winId);
+        OmniAudio.playClick();
+      }
+
+      function updateTaskbar() {
+        const container = document.getElementById('taskbar-tasks');
+        if (!container) return;
+        container.innerHTML = '';
+        windows.forEach(winId => {
+          const el = document.getElementById(winId);
+          if (!el || el.style.display === 'none') return;
+          const title = el.querySelector('.window-title').textContent.trim();
+          const tab = document.createElement('div');
+          tab.className = 'taskbar-tab' + (el.classList.contains('active') && !el.classList.contains('minimized') ? ' active' : '');
+          tab.textContent = title.split('//')[0].trim();
+          tab.onclick = () => {
+            if (el.classList.contains('minimized')) {
+              el.classList.remove('minimized');
+              focus(winId);
+            } else if (el.classList.contains('active')) {
+              minimize(winId);
+            } else {
+              focus(winId);
+            }
+          };
+          container.appendChild(tab);
+        });
+      }
+
+      function startDrag(e, winId) {
+        focus(winId);
+        dragTarget = document.getElementById(winId);
+        const rect = dragTarget.getBoundingClientRect();
+        dragOffset.x = e.clientX - rect.left;
+        dragOffset.y = e.clientY - rect.top;
+        window.addEventListener('mousemove', onDrag);
+        window.addEventListener('mouseup', endDrag);
+      }
+
+      function onDrag(e) {
+        if (!dragTarget) return;
+        let x = e.clientX - dragOffset.x;
+        let y = e.clientY - dragOffset.y;
+        x = Math.max(0, Math.min(window.innerWidth - dragTarget.offsetWidth, x));
+        y = Math.max(0, Math.min(window.innerHeight - 80, y));
+        dragTarget.style.left = x + 'px';
+        dragTarget.style.top = y + 'px';
+      }
+
+      function endDrag() {
+        dragTarget = null;
+        window.removeEventListener('mousemove', onDrag);
+        window.removeEventListener('mouseup', endDrag);
+      }
+
+      function startResize(e, winId) {
+        focus(winId);
+        e.stopPropagation();
+        resizeTarget = document.getElementById(winId);
+        initialSize.w = resizeTarget.offsetWidth;
+        initialSize.h = resizeTarget.offsetHeight;
+        initialSize.x = e.clientX;
+        initialSize.y = e.clientY;
+        window.addEventListener('mousemove', onResize);
+        window.addEventListener('mouseup', endResize);
+      }
+
+      function onResize(e) {
+        if (!resizeTarget) return;
+        const newW = Math.max(340, initialSize.w + (e.clientX - initialSize.x));
+        const newH = Math.max(220, initialSize.h + (e.clientY - initialSize.y));
+        resizeTarget.style.width = newW + 'px';
+        resizeTarget.style.height = newH + 'px';
+      }
+
+      function endResize() {
+        resizeTarget = null;
+        window.removeEventListener('mousemove', onResize);
+        window.removeEventListener('mouseup', endResize);
+      }
+
+      function toggleStart() {
+        const menu = document.getElementById('start-menu');
+        if (!menu) return;
+        const isShown = menu.style.display === 'flex';
+        menu.style.display = isShown ? 'none' : 'flex';
+        OmniAudio.playClick();
+      }
+
+      function cycleTheme() {
+        currentThemeIdx = (currentThemeIdx + 1) % themes.length;
+        document.body.className = themes[currentThemeIdx];
+        OmniAudio.playClick();
+      }
+
+      // Click outside start menu closes it
+      window.addEventListener('click', (e) => {
+        const menu = document.getElementById('start-menu');
+        const btn = document.querySelector('.start-menu-btn');
+        if (menu && menu.style.display === 'flex' && !menu.contains(e.target) && !btn.contains(e.target)) {
+          menu.style.display = 'none';
+        }
+      });
+
+      return {
+        open,
+        close,
+        minimize,
+        maximize,
+        focus,
+        startDrag,
+        startResize,
+        toggleStart,
+        cycleTheme,
+        updateTaskbar
+      };
+    })();
+
+    /* ==========================================================================
+       3. Desktop Background Grid Animation
+       ========================================================================== */
+    (function initDesktopCanvas() {
+      const canvas = document.getElementById('desktop-canvas');
+      const ctx = canvas.getContext('2d');
+      let w = canvas.width = window.innerWidth;
+      let h = canvas.height = window.innerHeight;
+
+      window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+
+      const stars = Array.from({ length: 90 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        size: Math.random() * 1.5 + 0.5,
+        speed: Math.random() * 0.4 + 0.1,
+        alpha: Math.random()
+      }));
+
+      let frame = 0;
+      function loop() {
+        frame++;
+        ctx.clearRect(0, 0, w, h);
+
+        // Cyber Grid Lines Perspective
+        ctx.strokeStyle = 'rgba(0, 243, 255, 0.05)';
+        ctx.lineWidth = 1;
+        const horizon = h * 0.72;
+
+        // Vertical perspective lines
+        for (let x = -w; x < w * 2; x += 80) {
+          ctx.beginPath();
+          ctx.moveTo(x, h);
+          ctx.lineTo(w / 2 + (x - w / 2) * 0.15, horizon);
+          ctx.stroke();
+        }
+
+        // Horizontal perspective lines
+        for (let y = horizon; y < h; y += (y - horizon) * 0.25 + 12) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+
+        // Drifting particles
+        ctx.fillStyle = '#00f3ff';
+        stars.forEach(s => {
+          s.y += s.speed;
+          if (s.y > h) s.y = 0;
+          ctx.globalAlpha = (Math.sin(frame * 0.03 + s.alpha * 10) + 1) * 0.4 * s.alpha;
+          ctx.fillRect(s.x, s.y, s.size, s.size);
+        });
+        ctx.globalAlpha = 1;
+
+        requestAnimationFrame(loop);
+      }
+      loop();
+    })();
+
+    /* ==========================================================================
+       4. Neural Nexus Simulator
+       ========================================================================== */
+    const NexusEngine = (function () {
+      let canvas, ctx, animId;
+      let mode = 'neural'; // 'neural' | 'vortex' | 'matrix'
+      let nodes = [];
+      let synapses = [];
+      let pulses = [];
+      let particles = [];
+      let matrixDrops = [];
+
+      function init() {
+        canvas = document.getElementById('nexus-canvas');
+        if (!canvas) return;
+        ctx = canvas.getContext('2d');
+        resize();
+        window.addEventListener('resize', resize);
+        buildNeuralNetwork();
+        buildParticles();
+        buildMatrix();
+        loop();
+      }
+
+      function resize() {
+        const wrapper = document.getElementById('nexus-wrapper');
+        if (!wrapper || !canvas) return;
+        canvas.width = wrapper.clientWidth;
+        canvas.height = wrapper.clientHeight;
+      }
+
+      function buildNeuralNetwork() {
+        nodes = [];
+        synapses = [];
+        pulses = [];
+
+        const layers = [3, 5, 5, 3];
+        const w = canvas.width || 560;
+        const h = canvas.height || 300;
+        const colGap = (w - 120) / (layers.length - 1);
+
+        layers.forEach((count, colIdx) => {
+          const rowGap = (h - 80) / (count + 1);
+          for (let r = 0; r < count; r++) {
+            nodes.push({
+              id: nodes.length,
+              x: 60 + colIdx * colGap,
+              y: 40 + (r + 1) * rowGap,
+              layer: colIdx,
+              charge: Math.random(),
+              radius: 9,
+              vx: (Math.random() - 0.5) * 0.4,
+              vy: (Math.random() - 0.5) * 0.4
+            });
+          }
+        });
+
+        // Synaptic connections between adjacent layers
+        nodes.forEach(n1 => {
+          nodes.forEach(n2 => {
+            if (n2.layer === n1.layer + 1) {
+              synapses.push({
+                from: n1,
+                to: n2,
+                weight: Math.random() * 0.8 + 0.2
+              });
+            }
+          });
+        });
+
+        const stat = document.getElementById('nexus-stat');
+        if (stat) stat.textContent = `Nodes: ${nodes.length} | Synapses: ${synapses.length}`;
+      }
+
+      function buildParticles() {
+        particles = [];
+        const count = 450;
+        const w = canvas.width || 560;
+        const h = canvas.height || 300;
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            vx: (Math.random() - 0.5) * 2,
+            vy: (Math.random() - 0.5) * 2,
+            size: Math.random() * 2 + 1,
+            color: Math.random() > 0.5 ? '#00f3ff' : '#ff0055'
+          });
+        }
+      }
+
+      function buildMatrix() {
+        matrixDrops = [];
+        const cols = Math.floor((canvas.width || 560) / 16);
+        for (let i = 0; i < cols; i++) {
+          matrixDrops[i] = Math.random() * -50;
+        }
+      }
+
+      function triggerPulse() {
+        const inputNodes = nodes.filter(n => n.layer === 0);
+        inputNodes.forEach(n => {
+          synapses.filter(s => s.from === n).forEach(s => {
+            pulses.push({
+              synapse: s,
+              progress: 0,
+              speed: 0.02 + Math.random() * 0.02
+            });
+          });
+        });
+        OmniAudio.playBlip(720);
+      }
+
+      let mousePos = { x: -100, y: -100, down: false };
+      window.addEventListener('mousemove', (e) => {
+        if (!canvas) return;
+        const r = canvas.getBoundingClientRect();
+        mousePos.x = e.clientX - r.left;
+        mousePos.y = e.clientY - r.top;
+      });
+
+      function loop() {
+        if (!ctx || !canvas) return;
+        const w = canvas.width;
+        const h = canvas.height;
+
+        ctx.fillStyle = 'rgba(2, 5, 9, 0.25)';
+        ctx.fillRect(0, 0, w, h);
+
+        if (mode === 'neural') {
+          // Render Synapses
+          synapses.forEach(s => {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(0, 243, 255, ${s.weight * 0.35})`;
+            ctx.lineWidth = s.weight * 2;
+            ctx.moveTo(s.from.x, s.from.y);
+            ctx.lineTo(s.to.x, s.to.y);
+            ctx.stroke();
+          });
+
+          // Animate and Render Pulses
+          for (let i = pulses.length - 1; i >= 0; i--) {
+            const p = pulses[i];
+            p.progress += p.speed;
+            const px = p.synapse.from.x + (p.synapse.to.x - p.synapse.from.x) * p.progress;
+            const py = p.synapse.from.y + (p.synapse.to.y - p.synapse.from.y) * p.progress;
+
+            ctx.beginPath();
+            ctx.arc(px, py, 4, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffaa00';
+            ctx.shadowColor = '#ffaa00';
+            ctx.shadowBlur = 10;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            if (p.progress >= 1) {
+              p.synapse.to.charge = 1;
+              // Forward propagate cascade
+              synapses.filter(nextS => nextS.from === p.synapse.to).forEach(nextS => {
+                pulses.push({
+                  synapse: nextS,
+                  progress: 0,
+                  speed: 0.02 + Math.random() * 0.02
+                });
+              });
+              pulses.splice(i, 1);
+            }
+          }
+
+          // Render Nodes
+          nodes.forEach(n => {
+            n.x += n.vx;
+            n.y += n.vy;
+            if (n.x < 30 || n.x > w - 30) n.vx *= -1;
+            if (n.y < 30 || n.y > h - 30) n.vy *= -1;
+
+            n.charge = Math.max(0.15, n.charge - 0.015);
+
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
+            ctx.fillStyle = n.charge > 0.6 ? '#ff0055' : '#00f3ff';
+            ctx.shadowColor = ctx.fillStyle;
+            ctx.shadowBlur = n.charge * 18;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          });
+
+        } else if (mode === 'vortex') {
+          // Gravitational Particle Vortex
+          const centerX = mousePos.x > 0 ? mousePos.x : w / 2;
+          const centerY = mousePos.y > 0 ? mousePos.y : h / 2;
+
+          particles.forEach(p => {
+            const dx = centerX - p.x;
+            const dy = centerY - p.y;
+            const dist = Math.sqrt(dx * dx + dy * dy) + 20;
+            const force = 180 / (dist * dist);
+
+            // Perpendicular swirl + attraction
+            p.vx += (dx / dist) * force * 1.5 - (dy / dist) * force * 2.8;
+            p.vy += (dy / dist) * force * 1.5 + (dx / dist) * force * 2.8;
+
+            p.vx *= 0.98;
+            p.vy *= 0.98;
+
+            p.x += p.vx;
+            p.y += p.vy;
+
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.size, p.size);
+          });
+
+          // Draw Attractor Core
+          ctx.beginPath();
+          ctx.arc(centerX, centerY, 8, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffaa00';
+          ctx.shadowColor = '#ffaa00';
+          ctx.shadowBlur = 20;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+        } else if (mode === 'matrix') {
+          // Matrix Rain
+          ctx.fillStyle = '#00ff66';
+          ctx.font = '14px monospace';
+          const glyphs = '0123456789ABCDEFΞΨΩ⚡☠✦';
+          for (let i = 0; i < matrixDrops.length; i++) {
+            const char = glyphs[Math.floor(Math.random() * glyphs.length)];
+            const x = i * 16;
+            const y = matrixDrops[i] * 16;
+            ctx.fillText(char, x, y);
+            if (y > h && Math.random() > 0.975) {
+              matrixDrops[i] = 0;
+            }
+            matrixDrops[i]++;
+          }
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      return {
+        init,
+        setMode: (m) => {
+          mode = m;
+          OmniAudio.playClick();
+        },
+        triggerPulse,
+        reset: () => {
+          buildNeuralNetwork();
+          buildParticles();
+          buildMatrix();
+          OmniAudio.playOpen();
+        }
+      };
+    })();
+
+    /* ==========================================================================
+       5. CyberSynth 84 Audio Engine
+       ========================================================================== */
+    const SynthEngine = (function () {
+      let waveType = 'sawtooth';
+      let cutoffFreq = 2400;
+      let resonance = 4;
+      let attackTime = 0.05;
+      let releaseTime = 0.4;
+
+      const activeVoices = new Map();
+      let isSeqRunning = false;
+      let seqTimer = null;
+      let scopeCanvas, scopeCtx;
+
+      // Note frequency map (2 Octaves: C3 to B4)
+      const NOTES = [
+        { name: 'C3', key: 'A', midi: 48, black: false },
+        { name: 'C#3', key: 'W', midi: 49, black: true },
+        { name: 'D3', key: 'S', midi: 50, black: false },
+        { name: 'D#3', key: 'E', midi: 51, black: true },
+        { name: 'E3', key: 'D', midi: 52, black: false },
+        { name: 'F3', key: 'F', midi: 53, black: false },
+        { name: 'F#3', key: 'T', midi: 54, black: true },
+        { name: 'G3', key: 'G', midi: 55, black: false },
+        { name: 'G#3', key: 'Y', midi: 56, black: true },
+        { name: 'A3', key: 'H', midi: 57, black: false },
+        { name: 'A#3', key: 'U', midi: 58, black: true },
+        { name: 'B3', key: 'J', midi: 59, black: false },
+        { name: 'C4', key: 'K', midi: 60, black: false },
+        { name: 'C#4', key: 'O', midi: 61, black: true },
+        { name: 'D4', key: 'L', midi: 62, black: false }
+      ];
+
+      function midiToFreq(midi) {
+        return 440 * Math.pow(2, (midi - 69) / 12);
+      }
+
+      let analyser = null;
+      let dataArray = null;
+
+      function init() {
+        buildKeyboard();
+        scopeCanvas = document.getElementById('synth-scope-canvas');
+        if (scopeCanvas) {
+          scopeCtx = scopeCanvas.getContext('2d');
+          scopeCanvas.width = scopeCanvas.parentElement.clientWidth;
+          scopeCanvas.height = scopeCanvas.parentElement.clientHeight;
+        }
+
+        const audioCtx = OmniAudio.getContext();
+        if (audioCtx) {
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 512;
+          dataArray = new Uint8Array(analyser.frequencyBinCount);
+          OmniAudio.masterGain().connect(analyser);
+        }
+
+        renderScope();
+      }
+
+      function buildKeyboard() {
+        const board = document.getElementById('synth-keyboard');
+        if (!board) return;
+        board.innerHTML = '';
+
+        const whiteKeys = NOTES.filter(n => !n.black);
+        const whiteKeyWidthPercent = 100 / whiteKeys.length;
+
+        let whiteIndex = 0;
+        NOTES.forEach((note) => {
+          const keyEl = document.createElement('div');
+          keyEl.dataset.midi = note.midi;
+
+          if (note.black) {
+            keyEl.className = 'synth-black-key';
+            const leftPos = (whiteIndex * whiteKeyWidthPercent) - (whiteKeyWidthPercent * 0.35);
+            keyEl.style.left = leftPos + '%';
+            keyEl.textContent = note.key;
+          } else {
+            keyEl.className = 'synth-white-key';
+            keyEl.textContent = `${note.name}\n(${note.key})`;
+            whiteIndex++;
+          }
+
+          keyEl.onmousedown = (e) => {
+            e.preventDefault();
+            startNote(note.midi);
+          };
+          keyEl.onmouseup = () => stopNote(note.midi);
+          keyEl.onmouseleave = () => stopNote(note.midi);
+          board.appendChild(keyEl);
+        });
+
+        // Computer keyboard listener
+        window.addEventListener('keydown', (e) => {
+          if (e.target.tagName === 'INPUT') return;
+          const k = e.key.toUpperCase();
+          const found = NOTES.find(n => n.key === k);
+          if (found && !activeVoices.has(found.midi)) {
+            startNote(found.midi);
+          }
+        });
+
+        window.addEventListener('keyup', (e) => {
+          if (e.target.tagName === 'INPUT') return;
+          const k = e.key.toUpperCase();
+          const found = NOTES.find(n => n.key === k);
+          if (found) {
+            stopNote(found.midi);
+          }
+        });
+      }
+
+      function startNote(midi) {
+        if (OmniAudio.isMuted()) return;
+        const ctx = OmniAudio.getContext();
+        if (!ctx) return;
+
+        if (activeVoices.has(midi)) {
+          stopNote(midi);
+        }
+
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        osc.type = waveType;
+        osc.frequency.setValueAtTime(midiToFreq(midi), ctx.currentTime);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(cutoffFreq, ctx.currentTime);
+        filter.Q.setValueAtTime(resonance, ctx.currentTime);
+
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.35, ctx.currentTime + parseFloat(attackTime));
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(OmniAudio.masterGain());
+
+        osc.start();
+        activeVoices.set(midi, { osc, gain, filter });
+
+        const keyEl = document.querySelector(`[data-midi="${midi}"]`);
+        if (keyEl) keyEl.classList.add('active');
+      }
+
+      function stopNote(midi) {
+        if (!activeVoices.has(midi)) return;
+        const ctx = OmniAudio.getContext();
+        const voice = activeVoices.get(midi);
+        activeVoices.delete(midi);
+
+        if (ctx && voice.gain) {
+          const rel = parseFloat(releaseTime);
+          voice.gain.gain.cancelScheduledValues(ctx.currentTime);
+          voice.gain.gain.setValueAtTime(voice.gain.gain.value, ctx.currentTime);
+          voice.gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + rel);
+          setTimeout(() => {
+            try { voice.osc.stop(); voice.osc.disconnect(); } catch (e) {}
+          }, rel * 1000 + 50);
+        }
+
+        const keyEl = document.querySelector(`[data-midi="${midi}"]`);
+        if (keyEl) keyEl.classList.remove('active');
+      }
+
+      function renderScope() {
+        if (!scopeCtx || !scopeCanvas) return;
+        const w = scopeCanvas.width;
+        const h = scopeCanvas.height;
+
+        scopeCtx.fillStyle = '#020408';
+        scopeCtx.fillRect(0, 0, w, h);
+
+        if (analyser && dataArray) {
+          analyser.getByteTimeDomainData(dataArray);
+          scopeCtx.lineWidth = 2;
+          scopeCtx.strokeStyle = '#00f3ff';
+          scopeCtx.shadowColor = '#00f3ff';
+          scopeCtx.shadowBlur = 8;
+          scopeCtx.beginPath();
+
+          const sliceWidth = w * 1.0 / dataArray.length;
+          let x = 0;
+
+          for (let i = 0; i < dataArray.length; i++) {
+            const v = dataArray[i] / 128.0;
+            const y = v * h / 2;
+            if (i === 0) scopeCtx.moveTo(x, y);
+            else scopeCtx.lineTo(x, y);
+            x += sliceWidth;
+          }
+          scopeCtx.stroke();
+          scopeCtx.shadowBlur = 0;
+        }
+
+        requestAnimationFrame(renderScope);
+      }
+
+      // Sequencer Arpeggiator
+      const PRESETS = {
+        bladerunner: [48, 52, 55, 60, 58, 55, 52, 50],
+        neonhorizon: [53, 57, 60, 64, 62, 58, 55, 52],
+        cyberchase: [48, 48, 60, 48, 58, 48, 55, 52]
+      };
+
+      let currentPreset = 'bladerunner';
+      let seqIndex = 0;
+
+      function toggleSequencer() {
+        isSeqRunning = !isSeqRunning;
+        const btn = document.getElementById('synth-seq-btn');
+        if (btn) {
+          btn.textContent = isSeqRunning ? 'Stop Arp Sequence' : 'Play Arp Sequence';
+          btn.classList.toggle('danger', isSeqRunning);
+        }
+
+        if (isSeqRunning) {
+          seqTimer = setInterval(() => {
+            const pattern = PRESETS[currentPreset] || PRESETS.bladerunner;
+            const midi = pattern[seqIndex % pattern.length];
+            startNote(midi);
+            setTimeout(() => stopNote(midi), 120);
+            seqIndex++;
+          }, 160);
+        } else {
+          clearInterval(seqTimer);
+        }
+      }
+
+      return {
+        init,
+        setWave: (w) => { waveType = w; },
+        setCutoff: (c) => {
+          cutoffFreq = c;
+          document.getElementById('val-cutoff').textContent = c;
+        },
+        setResonance: (q) => {
+          resonance = q;
+          document.getElementById('val-q').textContent = q;
+        },
+        setAttack: (a) => {
+          attackTime = a;
+          document.getElementById('val-attack').textContent = a;
+        },
+        setRelease: (r) => {
+          releaseTime = r;
+          document.getElementById('val-release').textContent = r;
+        },
+        toggleSequencer,
+        selectPreset: (p) => { currentPreset = p; }
+      };
+    })();
+
+    /* ==========================================================================
+       6. Matrix Breach Hacking Game
+       ========================================================================== */
+    const BreachGame = (function () {
+      let canvas, ctx, animId;
+      let isPlaying = false;
+      let score = 0;
+      let health = 100;
+      let layer = 1;
+
+      let paddle = { x: 200, width: 90, height: 12, speed: 8 };
+      let probes = [];
+      let counterLasers = [];
+      let particles = [];
+
+      function init() {
+        canvas = document.getElementById('breach-canvas');
+        if (!canvas) return;
+        ctx = canvas.getContext('2d');
+        resize();
+        window.addEventListener('resize', resize);
+        renderIdle();
+      }
+
+      function resize() {
+        const wrap = document.getElementById('breach-wrapper');
+        if (!wrap || !canvas) return;
+        canvas.width = wrap.clientWidth;
+        canvas.height = wrap.clientHeight;
+        paddle.x = canvas.width / 2 - paddle.width / 2;
+      }
+
+      function start() {
+        isPlaying = true;
+        score = 0;
+        health = 100;
+        layer = 1;
+        probes = [];
+        counterLasers = [];
+        updateHUD();
+        OmniAudio.playOpen();
+        loop();
+      }
+
+      function updateHUD() {
+        const scoreEl = document.getElementById('breach-score');
+        const healthEl = document.getElementById('breach-health');
+        const iceEl = document.getElementById('breach-ice');
+        if (scoreEl) scoreEl.textContent = String(score).padStart(4, '0');
+        if (healthEl) {
+          healthEl.textContent = `${health}%`;
+          healthEl.style.color = health > 40 ? 'var(--accent-green)' : 'var(--accent-magenta)';
+        }
+        if (iceEl) iceEl.textContent = `LAYER ${layer}/3`;
+      }
+
+      function spawnProbe() {
+        const types = ['normal', 'fast', 'heavy'];
+        const type = types[Math.floor(Math.random() * types.length)];
+        probes.push({
+          x: Math.random() * (canvas.width - 40) + 20,
+          y: -10,
+          radius: type === 'heavy' ? 14 : 9,
+          speed: type === 'fast' ? 4 : (type === 'heavy' ? 1.6 : 2.5),
+          hp: type === 'heavy' ? 3 : 1,
+          color: type === 'fast' ? '#ff0055' : (type === 'heavy' ? '#ffaa00' : '#00f3ff'),
+          label: ['ICE', 'ROOT', 'WORM', 'TRACE'][Math.floor(Math.random() * 4)]
+        });
+      }
+
+      function fireLaser() {
+        if (!isPlaying) return;
+        counterLasers.push({
+          x: paddle.x + paddle.width / 2,
+          y: canvas.height - 35,
+          speed: 8
+        });
+        OmniAudio.playBlip(1100);
+      }
+
+      // Mouse control for paddle & click to fire
+      window.addEventListener('mousemove', (e) => {
+        if (!canvas || !isPlaying) return;
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        paddle.x = Math.max(0, Math.min(canvas.width - paddle.width, mx - paddle.width / 2));
+      });
+
+      window.addEventListener('click', (e) => {
+        if (!canvas || !isPlaying) return;
+        const rect = canvas.getBoundingClientRect();
+        if (e.clientX >= rect.left && e.clientX <= rect.right &&
+            e.clientY >= rect.top && e.clientY <= rect.bottom) {
+          fireLaser();
+        }
+      });
+
+      let spawnTimer = 0;
+      function loop() {
+        if (!isPlaying || !ctx) return;
+        const w = canvas.width;
+        const h = canvas.height;
+
+        ctx.fillStyle = 'rgba(2, 6, 12, 0.35)';
+        ctx.fillRect(0, 0, w, h);
+
+        // Spawn probes
+        spawnTimer++;
+        if (spawnTimer % 45 === 0) {
+          spawnProbe();
+        }
+
+        // Render Paddle
+        ctx.fillStyle = '#00f3ff';
+        ctx.shadowColor = '#00f3ff';
+        ctx.shadowBlur = 12;
+        ctx.fillRect(paddle.x, h - 30, paddle.width, paddle.height);
+        ctx.shadowBlur = 0;
+
+        // Render Lasers
+        for (let l = counterLasers.length - 1; l >= 0; l--) {
+          const laser = counterLasers[l];
+          laser.y -= laser.speed;
+          ctx.fillStyle = '#ffaa00';
+          ctx.fillRect(laser.x - 2, laser.y, 4, 12);
+
+          // Check hit against probes
+          for (let p = probes.length - 1; p >= 0; p--) {
+            const probe = probes[p];
+            const dx = laser.x - probe.x;
+            const dy = laser.y - probe.y;
+            if (Math.sqrt(dx * dx + dy * dy) < probe.radius + 6) {
+              probe.hp--;
+              counterLasers.splice(l, 1);
+              OmniAudio.playBlip(550);
+              if (probe.hp <= 0) {
+                // Explode probe
+                for (let k = 0; k < 12; k++) {
+                  particles.push({
+                    x: probe.x,
+                    y: probe.y,
+                    vx: (Math.random() - 0.5) * 6,
+                    vy: (Math.random() - 0.5) * 6,
+                    life: 25,
+                    color: probe.color
+                  });
+                }
+                probes.splice(p, 1);
+                score += 150;
+                if (score > 1200 && layer === 1) layer = 2;
+                if (score > 3000 && layer === 2) layer = 3;
+                updateHUD();
+              }
+              break;
+            }
+          }
+
+          if (laser.y < 0) counterLasers.splice(l, 1);
+        }
+
+        // Render and Update Probes
+        for (let i = probes.length - 1; i >= 0; i--) {
+          const pr = probes[i];
+          pr.y += pr.speed;
+
+          ctx.beginPath();
+          ctx.arc(pr.x, pr.y, pr.radius, 0, Math.PI * 2);
+          ctx.fillStyle = pr.color;
+          ctx.shadowColor = pr.color;
+          ctx.shadowBlur = 10;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          // Probe label
+          ctx.fillStyle = '#fff';
+          ctx.font = '8px monospace';
+          ctx.fillText(pr.label, pr.x - 12, pr.y - pr.radius - 2);
+
+          // Check breach against core bottom
+          if (pr.y >= h - 25) {
+            probes.splice(i, 1);
+            health -= 15;
+            OmniAudio.playClose();
+            updateHUD();
+            if (health <= 0) {
+              gameOver();
+              return;
+            }
+          }
+        }
+
+        // Render Particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          pt.life--;
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(pt.x, pt.y, 2, 2);
+          if (pt.life <= 0) particles.splice(i, 1);
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      function gameOver() {
+        isPlaying = false;
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#ff0055';
+        ctx.font = 'bold 20px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('SECURITY BREACH FAILED // LOCKED OUT', canvas.width / 2, canvas.height / 2 - 10);
+        ctx.font = '13px monospace';
+        ctx.fillStyle = '#00f3ff';
+        ctx.fillText(`Final Extraction Score: ${score}`, canvas.width / 2, canvas.height / 2 + 20);
+        ctx.textAlign = 'left';
+      }
+
+      function renderIdle() {
+        if (!ctx) return;
+        ctx.fillStyle = '#03060d';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#00f3ff';
+        ctx.font = '14px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('CYBER DEFENSE GRID READY', canvas.width / 2, canvas.height / 2 - 15);
+        ctx.font = '11px monospace';
+        ctx.fillStyle = '#6b8ba4';
+        ctx.fillText('Click "Start Breach" to bypass Arasaka ICE layers.', canvas.width / 2, canvas.height / 2 + 10);
+        ctx.textAlign = 'left';
+      }
+
+      return {
+        init,
+        start
+      };
+    })();
+
+    /* ==========================================================================
+       7. QuikShell CLI Terminal
+       ========================================================================== */
+    const TerminalCLI = (function () {
+      let inputEl, outputEl;
+      const history = [];
+      let historyIdx = -1;
+
+      function init() {
+        inputEl = document.getElementById('term-input');
+        outputEl = document.getElementById('term-output');
+        if (!inputEl) return;
+
+        inputEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            const raw = inputEl.value;
+            inputEl.value = '';
+            if (raw.trim()) {
+              history.push(raw);
+              historyIdx = history.length;
+              exec(raw);
+            }
+          } else if (e.key === 'ArrowUp') {
+            if (historyIdx > 0) {
+              historyIdx--;
+              inputEl.value = history[historyIdx];
+            }
+          } else if (e.key === 'ArrowDown') {
+            if (historyIdx < history.length - 1) {
+              historyIdx++;
+              inputEl.value = history[historyIdx];
+            } else {
+              historyIdx = history.length;
+              inputEl.value = '';
+            }
+          }
+        });
+      }
+
+      function print(msg, color = '#5af78e') {
+        if (!outputEl) return;
+        const line = document.createElement('div');
+        line.style.color = color;
+        line.innerHTML = msg;
+        outputEl.appendChild(line);
+        outputEl.scrollTop = outputEl.scrollHeight;
+      }
+
+      async function exec(line) {
+        print(`<span style="color: var(--accent-cyan);">deck@omnios:~$</span> ${line}`);
+        OmniAudio.playClick();
+
+        const parts = line.trim().match(/(?:[^\s"]+|"[^"]*")+/g) || [];
+        const cmd = (parts[0] || '').toLowerCase();
+        const args = parts.slice(1).map(a => a.replace(/^"|"$/g, ''));
+
+        switch (cmd) {
+          case 'help':
+            print('Available OmniOS Subroutines:');
+            print('  <span style="color:#00f3ff">help</span>                 - List active system commands');
+            print('  <span style="color:#00f3ff">sysinfo</span>              - Query host telemetry and hardware specs');
+            print('  <span style="color:#00f3ff">matrix</span>               - Trigger holographic matrix rain');
+            print('  <span style="color:#00f3ff">synth &lt;freq&gt; [wave]</span>  - Synthesize raw oscillator frequency');
+            print('  <span style="color:#00f3ff">benchmark</span>            - Execute client-side compute stress test');
+            print('  <span style="color:#00f3ff">calc &lt;math&gt;</span>          - Safe arithmetic evaluator');
+            print('  <span style="color:#00f3ff">scan</span>                 - Scan local quantum network nodes');
+            print('  <span style="color:#00f3ff">open &lt;app&gt;</span>           - Launch desktop application');
+            print('  <span style="color:#00f3ff">cat &lt;file&gt;</span>           - Read encrypted storage documents');
+            print('  <span style="color:#00f3ff">theme &lt;name&gt;</span>         - Change palette: cyberpunk, matrix, synthwave');
+            print('  <span style="color:#00f3ff">clear</span>                - Clear terminal buffer');
+            break;
+
+          case 'sysinfo':
+            print('Querying quantum host telemetry...');
+            try {
+              const res = await fetch('/api/sysinfo');
+              if (res.ok) {
+                const data = await res.json();
+                print(`HOST: ${data.hostname} [${data.platform} / ${data.arch}]`, '#00f3ff');
+                print(`CPU:  ${data.cpu.model} (${data.cpu.cores} cores)`, '#00f3ff');
+                print(`RAM:  ${data.memory.usedMB} MB used / ${data.memory.totalMB} MB total (${data.memory.percentUsed}%)`, '#00f3ff');
+                print(`UPTIME: ${data.uptimeSeconds} seconds`, '#00f3ff');
+              } else {
+                throw new Error('Fallback to local specs');
+              }
+            } catch (err) {
+              print(`HOST: CYBERDECK-2088-NEO [QuantumOS / x86_64]`, '#00f3ff');
+              print(`CPU:  Neural Optic Processing Unit (128 Qubits)`, '#00f3ff');
+              print(`RAM:  131,072 MB Photonic RAM (28% Allocated)`, '#00f3ff');
+              print(`STATUS: ONLINE & OPTIMIZED`, '#00ff66');
+            }
+            break;
+
+          case 'matrix':
+            NexusEngine.setMode('matrix');
+            OmniWM.open('win-nexus');
+            print('Holographic matrix stream initiated on Neural Nexus display.', '#00ff66');
+            break;
+
+          case 'synth':
+            const freq = parseFloat(args[0]) || 440;
+            const wave = args[1] || 'sine';
+            OmniAudio.getContext();
+            print(`Synthesizing ${freq}Hz (${wave}) for 0.4s...`, '#ffaa00');
+            const c = OmniAudio.getContext();
+            if (c) {
+              const osc = c.createOscillator();
+              const g = c.createGain();
+              osc.type = wave;
+              osc.frequency.setValueAtTime(freq, c.currentTime);
+              g.gain.setValueAtTime(0.2, c.currentTime);
+              g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.4);
+              osc.connect(g);
+              g.connect(OmniAudio.masterGain());
+              osc.start();
+              osc.stop(c.currentTime + 0.4);
+            }
+            break;
+
+          case 'benchmark':
+            print('Starting Quantum Processing Benchmark (1,000,000 ops)...', '#ffaa00');
+            const t0 = performance.now();
+            let sum = 0;
+            for (let i = 0; i < 1000000; i++) {
+              sum += Math.sqrt(i) * Math.sin(i);
+            }
+            const dt = (performance.now() - t0).toFixed(2);
+            print(`Benchmark Completed in ${dt} ms. (Calculated Checksum: ${sum.toFixed(0)})`, '#00ff66');
+            print(`Efficiency Score: ${(1000000 / dt).toFixed(0)} FLOPS/ms`, '#00f3ff');
+            break;
+
+          case 'calc':
+            const expr = args.join(' ');
+            if (!expr) {
+              print('Usage: calc <math expression>', '#ff0055');
+              break;
+            }
+            try {
+              // Sanitize math expression to avoid arbitrary eval
+              if (!/^[0-9+\-*/().\s^%]+$/.test(expr)) {
+                print('Error: Expression contains forbidden characters.', '#ff0055');
+                break;
+              }
+              const res = Function(`"use strict"; return (${expr});`)();
+              print(`Result: ${res}`, '#00f3ff');
+            } catch (e) {
+              print(`Evaluation error: ${e.message}`, '#ff0055');
+            }
+            break;
+
+          case 'scan':
+            print('Scanning local subnets for hostile ICE nodes...', '#ffaa00');
+            setTimeout(() => print('  [NODE 10.0.4.1] :: Port 8080 OPEN (OmniOS Web Server)'), 200);
+            setTimeout(() => print('  [NODE 10.0.4.5] :: Port 443 OPEN (Arasaka Primary Gateway)'), 450);
+            setTimeout(() => print('  [NODE 10.0.4.9] :: Port 22 FIREWALLED (Neural Core)'), 700);
+            setTimeout(() => print('Scan finished. 3 active nodes discovered.', '#00ff66'), 900);
+            break;
+
+          case 'cat':
+            const f = (args[0] || '').toLowerCase();
+            if (f.includes('manifest') || f.includes('secret')) {
+              print('--- DECRYPTED CYBERDECK PROTOCOL MANIFEST ---', '#ffaa00');
+              print('"In a universe defined by discrete binary state transitions, the human-machine interface becomes the sole sovereign territory. OmniOS 2088 stands as the frontier architecture."');
+            } else if (f.includes('readme')) {
+              print('OmniOS 2088: Full cybernetic environment running in client sandboxed runtime.');
+            } else {
+              print(`File not found: ${args[0] || 'undefined'}`, '#ff0055');
+            }
+            break;
+
+          case 'open':
+            const targetApp = (args[0] || '').toLowerCase();
+            if (targetApp.includes('nexus') || targetApp.includes('neural')) OmniWM.open('win-nexus');
+            else if (targetApp.includes('synth')) OmniWM.open('win-synth');
+            else if (targetApp.includes('breach') || targetApp.includes('game')) OmniWM.open('win-breach');
+            else if (targetApp.includes('life')) OmniWM.open('win-life');
+            else print(`Unknown application: ${args[0]}. Available: nexus, synth, breach, life`, '#ff0055');
+            break;
+
+          case 'theme':
+            const t = (args[0] || '').toLowerCase();
+            if (t.includes('matrix')) document.body.className = 'theme-matrix';
+            else if (t.includes('synth')) document.body.className = 'theme-synthwave';
+            else document.body.className = 'theme-cyberpunk';
+            print(`Active palette updated to: ${document.body.className}`, '#00ff66');
+            break;
+
+          case 'clear':
+            outputEl.innerHTML = '';
+            break;
+
+          default:
+            print(`Command not recognized: "${cmd}". Type <span style="color:#00f3ff">help</span> for assistance.`, '#ff0055');
+        }
+      }
+
+      return { init, print };
+    })();
+
+    /* ==========================================================================
+       8. AlgoLife Lab Simulator
+       ========================================================================== */
+    const LifeLab = (function () {
+      let canvas, ctx;
+      const cols = 55;
+      const rows = 35;
+      let grid = new Uint8Array(cols * rows);
+      let isPlaying = false;
+      let generation = 0;
+      let animTimer = null;
+
+      function init() {
+        canvas = document.getElementById('life-canvas');
+        if (!canvas) return;
+        ctx = canvas.getContext('2d');
+        resize();
+        window.addEventListener('resize', resize);
+        seedPattern('gosper');
+        setupInteraction();
+        render();
+      }
+
+      function resize() {
+        const wrap = document.getElementById('life-wrapper');
+        if (!wrap || !canvas) return;
+        canvas.width = wrap.clientWidth;
+        canvas.height = wrap.clientHeight;
+        render();
+      }
+
+      function step() {
+        const next = new Uint8Array(cols * rows);
+        let alive = 0;
+
+        for (let y = 0; y < rows; y++) {
+          for (let x = 0; x < cols; x++) {
+            let neighbors = 0;
+            for (let dy = -1; dy <= 1; dy++) {
+              for (let dx = -1; dx <= 1; dx++) {
+                if (dx === 0 && dy === 0) continue;
+                const nx = (x + dx + cols) % cols;
+                const ny = (y + dy + rows) % rows;
+                if (grid[ny * cols + nx]) neighbors++;
+              }
+            }
+            const idx = y * cols + x;
+            const wasAlive = grid[idx];
+            if (wasAlive && (neighbors === 2 || neighbors === 3)) {
+              next[idx] = 1;
+              alive++;
+            } else if (!wasAlive && neighbors === 3) {
+              next[idx] = 1;
+              alive++;
+            }
+          }
+        }
+
+        grid = next;
+        generation++;
+        updateStats(alive);
+        render();
+      }
+
+      function updateStats(aliveCount) {
+        const statsEl = document.getElementById('life-stats');
+        if (statsEl) {
+          statsEl.textContent = `Gen: ${generation} | Alive: ${aliveCount}`;
+        }
+      }
+
+      function render() {
+        if (!ctx || !canvas) return;
+        const w = canvas.width;
+        const h = canvas.height;
+        const cellW = w / cols;
+        const cellH = h / rows;
+
+        ctx.fillStyle = '#010307';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+        ctx.lineWidth = 0.5;
+
+        let aliveCount = 0;
+        for (let y = 0; y < rows; y++) {
+          for (let x = 0; x < cols; x++) {
+            const isAlive = grid[y * cols + x];
+            if (isAlive) {
+              aliveCount++;
+              ctx.fillStyle = '#00ff66';
+              ctx.shadowColor = '#00ff66';
+              ctx.shadowBlur = 6;
+              ctx.fillRect(x * cellW + 1, y * cellH + 1, cellW - 2, cellH - 2);
+              ctx.shadowBlur = 0;
+            } else {
+              ctx.strokeRect(x * cellW, y * cellH, cellW, cellH);
+            }
+          }
+        }
+        updateStats(aliveCount);
+      }
+
+      function togglePlay() {
+        isPlaying = !isPlaying;
+        const btn = document.getElementById('life-play-btn');
+        if (btn) {
+          btn.textContent = isPlaying ? 'Pause Evolution' : 'Start Evolution';
+          btn.classList.toggle('danger', isPlaying);
+        }
+
+        if (isPlaying) {
+          animTimer = setInterval(step, 80);
+        } else {
+          clearInterval(animTimer);
+        }
+        OmniAudio.playClick();
+      }
+
+      function clear() {
+        grid.fill(0);
+        generation = 0;
+        if (isPlaying) togglePlay();
+        render();
+        OmniAudio.playClose();
+      }
+
+      function seedRandom() {
+        generation = 0;
+        for (let i = 0; i < grid.length; i++) {
+          grid[i] = Math.random() > 0.82 ? 1 : 0;
+        }
+        render();
+        OmniAudio.playOpen();
+      }
+
+      function seedPattern(pat) {
+        clear();
+        if (pat === 'gosper') {
+          // Gosper glider gun seed coordinates
+          const coords = [
+            [26,1],[24,2],[26,2],[14,3],[15,3],[22,3],[23,3],[36,3],[37,3],
+            [13,4],[17,4],[22,4],[23,4],[36,4],[37,4],[2,5],[3,5],[12,5],
+            [18,5],[22,5],[23,5],[2,6],[3,6],[12,6],[16,6],[18,6],[19,6],
+            [24,6],[26,6],[12,7],[18,7],[26,7],[13,8],[17,8],[14,9],[15,9]
+          ];
+          coords.forEach(([x, y]) => {
+            if (x < cols && y < rows) grid[y * cols + x] = 1;
+          });
+        }
+        render();
+      }
+
+      function setupInteraction() {
+        let isDrawing = false;
+        canvas.addEventListener('mousedown', (e) => {
+          isDrawing = true;
+          drawCell(e);
+        });
+        window.addEventListener('mouseup', () => { isDrawing = false; });
+        canvas.addEventListener('mousemove', (e) => {
+          if (isDrawing) drawCell(e);
+        });
+
+        function drawCell(e) {
+          const rect = canvas.getBoundingClientRect();
+          const mx = e.clientX - rect.left;
+          const my = e.clientY - rect.top;
+          const cx = Math.floor(mx / (canvas.width / cols));
+          const cy = Math.floor(my / (canvas.height / rows));
+          if (cx >= 0 && cx < cols && cy >= 0 && cy < rows) {
+            grid[cy * cols + cx] = 1;
+            render();
+          }
+        }
+      }
+
+      return {
+        init,
+        step,
+        togglePlay,
+        clear,
+        seedRandom,
+        seedPattern
+      };
+    })();
+
+    /* ==========================================================================
+       9. System HUD Live Telemetry Clock & FPS
+       ========================================================================== */
+    (function initHUD() {
+      // Clock
+      setInterval(() => {
+        const clk = document.getElementById('sys-clock');
+        if (clk) {
+          const now = new Date();
+          clk.textContent = now.toLocaleTimeString();
+        }
+      }, 1000);
+
+      // FPS Monitor
+      let lastTime = performance.now();
+      let frames = 0;
+      function calcFPS() {
+        frames++;
+        const now = performance.now();
+        if (now - lastTime >= 1000) {
+          const fpsEl = document.getElementById('sys-fps');
+          if (fpsEl) fpsEl.textContent = `${frames} FPS`;
+          frames = 0;
+          lastTime = now;
+        }
+        requestAnimationFrame(calcFPS);
+      }
+      calcFPS();
+    })();
+
+    /* ==========================================================================
+       Global Keyboard Hotkeys
+       ========================================================================== */
+    window.addEventListener('keydown', (e) => {
+      if (e.altKey) {
+        if (e.key === '1') { OmniWM.open('win-nexus'); e.preventDefault(); }
+        if (e.key === '2') { OmniWM.open('win-synth'); e.preventDefault(); }
+        if (e.key === '3') { OmniWM.open('win-breach'); e.preventDefault(); }
+        if (e.key === '4') { OmniWM.open('win-terminal'); e.preventDefault(); }
+        if (e.key === '5') { OmniWM.open('win-life'); e.preventDefault(); }
+        if (e.key.toLowerCase() === 't') { OmniWM.cycleTheme(); e.preventDefault(); }
+      }
+      if (e.key === 'Escape') {
+        const menu = document.getElementById('start-menu');
+        if (menu) menu.style.display = 'none';
+      }
+    });
+
+    /* ==========================================================================
+       System Bootstrap Initialization
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      NexusEngine.init();
+      SynthEngine.init();
+      BreachGame.init();
+      TerminalCLI.init();
+      LifeLab.init();
+      OmniWM.updateTaskbar();
+
+      // Default Open Windows
+      OmniWM.open('win-nexus');
+      OmniWM.open('win-terminal');
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "cyberdeck-2088",
+  "version": "1.0.0",
+  "description": "OmniOS Cyberdeck 2088 - An advanced cyberpunk Web Operating System with procedural audio synthesizer, AI neural physics engine, hacking minigame, and interactive terminal.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/engine_test.js"
+  },
+  "keywords": [
+    "cyberpunk",
+    "web-os",
+    "web-audio",
+    "neural-network",
+    "canvas-physics",
+    "synthesizer",
+    "hacking-game"
+  ],
+  "author": "Antigravity Agent",
+  "license": "MIT"
+}
