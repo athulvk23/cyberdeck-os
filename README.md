@@ -5,6 +5,26 @@
 
 ---
 
+## 🎯 What it is for
+
+A playful showcase of what a browser can do with plain HTML, CSS and JavaScript: a desktop with draggable windows, a synthesizer, physics simulations, a game and a terminal, with no frameworks or packages to install.
+
+## 📸 Screenshots
+
+**Desktop and terminal**
+
+![Desktop and terminal](docs/screenshots/cyberdeck-1-desktop.png)
+
+**Matrix Breach game**
+
+![Matrix Breach game](docs/screenshots/cyberdeck-2-matrix.png)
+
+**AlgoLife Lab**
+
+![AlgoLife Lab](docs/screenshots/cyberdeck-3-algolife.png)
+
+---
+
 ## 🚀 Key Highlights & Capabilities
 
 OmniOS 2088 demonstrates the power of autonomous agentic architecture, combining modern UI engineering, real-time physics simulations, digital signal processing (DSP), cellular automata, and interactive games into a cohesive, fluid desktop environment.
@@ -60,6 +80,7 @@ OmniOS 2088 demonstrates the power of autonomous agentic architecture, combining
 OmniOS is powered by a zero-dependency Node.js HTTP server.
 
 ```bash
+# You need Node.js 18 or newer; there is nothing to install.
 # 1. Run automated test suite
 npm test
 
@@ -72,3 +93,22 @@ Access the desktop environment in your browser at:
 
 Or query the live host telemetry API directly at:
 **`http://localhost:8080/api/sysinfo`**
+
+The server listens on this computer only. Set `HOST=0.0.0.0` to share it on your network; `/api/sysinfo` then shows your computer's name and hardware to others.
+
+---
+
+## 🖱️ How to use it
+
+1. Double-click a desktop icon, or press `Alt + 1` to `Alt + 5`, to open an app. Drag windows by their title bar.
+2. In **QuikShell**, type `help` to list the commands, for example `calc (2+3)*4`.
+3. In **CyberSynth 84**, play with the mouse or keys `A` to `L`.
+4. In **AlgoLife Lab**, draw cells with the mouse and press **Start Evolution**.
+
+---
+
+## 🤖 AI used
+
+**Inside the app:** none. The "AI" and network scans are visual simulations; nothing on your network is scanned.
+
+**To build it:** Google Antigravity (the original package listed "Antigravity Agent" as its author), then [Claude Code](https://claude.com/claude-code) with Claude Opus 5.6 to secure the local server, add the server tests and prepare this documentation.
