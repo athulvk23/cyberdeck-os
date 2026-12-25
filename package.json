@@ -5,7 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node tests/engine_test.js && node --test tests/server.test.js"
+    "test": "node tests/engine_test.js && node --test tests/server.test.js tests/touch.test.js"
   },
   "keywords": [
     "cyberpunk",

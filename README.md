@@ -9,6 +9,8 @@
 
 A playful showcase of what a browser can do with plain HTML, CSS and JavaScript: a desktop with draggable windows, a synthesizer, physics simulations, a game and a terminal, with no frameworks or packages to install.
 
+**Try it:** https://athulvk23.github.io/cyberdeck-os/ (works on phones too)
+
 ## 📸 Screenshots
 
 **Desktop and terminal**
@@ -22,6 +24,10 @@ A playful showcase of what a browser can do with plain HTML, CSS and JavaScript:
 **AlgoLife Lab**
 
 ![AlgoLife Lab](docs/screenshots/cyberdeck-3-algolife.png)
+
+**On a phone**
+
+![Three apps on a phone](docs/screenshots/cyberdeck-4-phone.png)
 
 ---
 
@@ -45,7 +51,7 @@ OmniOS 2088 demonstrates the power of autonomous agentic architecture, combining
    - Cyberpunk Arpeggiator Sequencer with presets (*Blade Runner Bass*, *Neon Horizon*, *Cyber Chase*).
 
 3. **🛡️ Matrix Breach (Hacking Minigame)**
-   - Arcade-style cyber-intrusion defense against Arasaka and Weyland corporate ICE.
+   - Arcade-style cyber-intrusion defense against corporate security systems.
    - Deflect cascading intrusion probes with an agile paddle and fire counter-lasers.
    - Dynamic score tracking, integrity levels, multi-tiered security layer progression.
 
@@ -100,7 +106,7 @@ The server listens on this computer only. Set `HOST=0.0.0.0` to share it on your
 
 ## 🖱️ How to use it
 
-1. Double-click a desktop icon, or press `Alt + 1` to `Alt + 5`, to open an app. Drag windows by their title bar.
+1. Double-click a desktop icon, or press `Alt + 1` to `Alt + 5`, to open an app. Drag windows by their title bar, with a mouse or a finger. Your theme is remembered.
 2. In **QuikShell**, type `help` to list the commands, for example `calc (2+3)*4`.
 3. In **CyberSynth 84**, play with the mouse or keys `A` to `L`.
 4. In **AlgoLife Lab**, draw cells with the mouse and press **Start Evolution**.

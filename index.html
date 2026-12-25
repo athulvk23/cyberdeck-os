@@ -787,6 +787,41 @@
       display: block;
       cursor: crosshair;
     }
+
+    /* ==========================================================================
+       Touch and small screens
+       ========================================================================== */
+    .window-titlebar, .window-resizer, #life-canvas, #breach-canvas, .synth-white-key, .synth-black-key {
+      touch-action: none;
+    }
+
+    @media (pointer: coarse) {
+      .window-titlebar { height: 44px; }
+      .window-controls { gap: 10px; }
+      .win-btn { width: 28px; height: 28px; font-size: 14px; }
+      .window-resizer { width: 28px; height: 28px; }
+    }
+
+    @media (max-width: 700px) {
+      .desktop-icons { top: 8px; left: 0; right: 0; flex-direction: row; justify-content: space-around; gap: 0; }
+      .desktop-icon { width: 19%; padding: 6px 0; }
+      .os-window {
+        left: 6px !important;
+        top: 100px !important;
+        width: calc(100% - 12px) !important;
+        height: calc(100% - 108px) !important;
+      }
+      .window-resizer, .win-btn-max { display: none; }
+      .taskbar-tasks { overflow-x: auto; }
+      .taskbar-tab { white-space: nowrap; }
+      #taskbar { gap: 8px; }
+      .taskbar-left { min-width: 0; }
+      .start-menu-btn { flex-shrink: 0; }
+      .taskbar-right { display: none; }
+      #start-menu { max-width: calc(100vw - 20px); }
+      .synth-header-grid { grid-template-columns: minmax(0, 1fr); }
+      .window-title { font-size: 10px; min-width: 0; }
+    }
   </style>
 </head>
 <body class="theme-cyberpunk">
@@ -825,7 +860,7 @@
 
     <!-- WINDOW 1: Neural Nexus Simulator -->
     <div id="win-nexus" class="os-window" style="top: 30px; left: 120px; width: 620px; height: 460px;">
-      <div class="window-titlebar" onmousedown="OmniWM.startDrag(event, 'win-nexus')">
+      <div class="window-titlebar" onpointerdown="OmniWM.startDrag(event, 'win-nexus')">
         <div class="window-title">
           <span>⚡</span> NEURAL NEXUS // KINETIC SIMULATOR
         </div>
@@ -850,12 +885,12 @@
           </div>
         </div>
       </div>
-      <div class="window-resizer" onmousedown="OmniWM.startResize(event, 'win-nexus')"></div>
+      <div class="window-resizer" onpointerdown="OmniWM.startResize(event, 'win-nexus')"></div>
     </div>
 
     <!-- WINDOW 2: CyberSynth 84 -->
     <div id="win-synth" class="os-window" style="top: 60px; left: 180px; width: 640px; height: 450px;">
-      <div class="window-titlebar" onmousedown="OmniWM.startDrag(event, 'win-synth')">
+      <div class="window-titlebar" onpointerdown="OmniWM.startDrag(event, 'win-synth')">
         <div class="window-title">
           <span>🎹</span> CYBERSYNTH 84 // POLYPHONIC AUDIO ENGINE
         </div>
@@ -923,12 +958,12 @@
           </div>
         </div>
       </div>
-      <div class="window-resizer" onmousedown="OmniWM.startResize(event, 'win-synth')"></div>
+      <div class="window-resizer" onpointerdown="OmniWM.startResize(event, 'win-synth')"></div>
     </div>
 
     <!-- WINDOW 3: Matrix Breach Hacking Game -->
     <div id="win-breach" class="os-window" style="top: 80px; left: 240px; width: 580px; height: 460px;">
-      <div class="window-titlebar" onmousedown="OmniWM.startDrag(event, 'win-breach')">
+      <div class="window-titlebar" onpointerdown="OmniWM.startDrag(event, 'win-breach')">
         <div class="window-title">
           <span>🛡️</span> MATRIX BREACH // CYBER INTRUSION PROTOCOL
         </div>
@@ -957,12 +992,12 @@
           </div>
         </div>
       </div>
-      <div class="window-resizer" onmousedown="OmniWM.startResize(event, 'win-breach')"></div>
+      <div class="window-resizer" onpointerdown="OmniWM.startResize(event, 'win-breach')"></div>
     </div>
 
     <!-- WINDOW 4: QuikShell Terminal -->
     <div id="win-terminal" class="os-window" style="top: 100px; left: 300px; width: 560px; height: 380px;">
-      <div class="window-titlebar" onmousedown="OmniWM.startDrag(event, 'win-terminal')">
+      <div class="window-titlebar" onpointerdown="OmniWM.startDrag(event, 'win-terminal')">
         <div class="window-title">
           <span>💻</span> QUIKSHELL // HOST CLI TERMINAL
         </div>
@@ -986,12 +1021,12 @@
           </div>
         </div>
       </div>
-      <div class="window-resizer" onmousedown="OmniWM.startResize(event, 'win-terminal')"></div>
+      <div class="window-resizer" onpointerdown="OmniWM.startResize(event, 'win-terminal')"></div>
     </div>
 
     <!-- WINDOW 5: AlgoLife Lab -->
     <div id="win-life" class="os-window" style="top: 120px; left: 360px; width: 540px; height: 420px;">
-      <div class="window-titlebar" onmousedown="OmniWM.startDrag(event, 'win-life')">
+      <div class="window-titlebar" onpointerdown="OmniWM.startDrag(event, 'win-life')">
         <div class="window-title">
           <span>🧬</span> ALGOLIFE LAB // CELLULAR EVOLUTION
         </div>
@@ -1016,7 +1051,7 @@
           </div>
         </div>
       </div>
-      <div class="window-resizer" onmousedown="OmniWM.startResize(event, 'win-life')"></div>
+      <div class="window-resizer" onpointerdown="OmniWM.startResize(event, 'win-life')"></div>
     </div>
   </main>
 
@@ -1272,8 +1307,8 @@
         const rect = dragTarget.getBoundingClientRect();
         dragOffset.x = e.clientX - rect.left;
         dragOffset.y = e.clientY - rect.top;
-        window.addEventListener('mousemove', onDrag);
-        window.addEventListener('mouseup', endDrag);
+        window.addEventListener('pointermove', onDrag);
+        window.addEventListener('pointerup', endDrag);
       }
 
       function onDrag(e) {
@@ -1288,8 +1323,8 @@
 
       function endDrag() {
         dragTarget = null;
-        window.removeEventListener('mousemove', onDrag);
-        window.removeEventListener('mouseup', endDrag);
+        window.removeEventListener('pointermove', onDrag);
+        window.removeEventListener('pointerup', endDrag);
       }
 
       function startResize(e, winId) {
@@ -1300,8 +1335,8 @@
         initialSize.h = resizeTarget.offsetHeight;
         initialSize.x = e.clientX;
         initialSize.y = e.clientY;
-        window.addEventListener('mousemove', onResize);
-        window.addEventListener('mouseup', endResize);
+        window.addEventListener('pointermove', onResize);
+        window.addEventListener('pointerup', endResize);
       }
 
       function onResize(e) {
@@ -1314,8 +1349,8 @@
 
       function endResize() {
         resizeTarget = null;
-        window.removeEventListener('mousemove', onResize);
-        window.removeEventListener('mouseup', endResize);
+        window.removeEventListener('pointermove', onResize);
+        window.removeEventListener('pointerup', endResize);
       }
 
       function toggleStart() {
@@ -1328,9 +1363,18 @@
 
       function cycleTheme() {
         currentThemeIdx = (currentThemeIdx + 1) % themes.length;
-        document.body.className = themes[currentThemeIdx];
+        setTheme(themes[currentThemeIdx]);
         OmniAudio.playClick();
       }
+
+      function setTheme(name) {
+        currentThemeIdx = Math.max(0, themes.indexOf(name));
+        document.body.className = themes[currentThemeIdx];
+        try { localStorage.setItem('cyberdeck_theme', themes[currentThemeIdx]); } catch (e) { /* storage is off */ }
+      }
+
+      // Bring the chosen theme back on the next visit
+      try { setTheme(localStorage.getItem('cyberdeck_theme')); } catch (e) { /* storage is off */ }
 
       // Click outside start menu closes it
       window.addEventListener('click', (e) => {
@@ -1343,6 +1387,7 @@
 
       return {
         open,
+        setTheme,
         close,
         minimize,
         maximize,
@@ -1532,7 +1577,7 @@
       }
 
       let mousePos = { x: -100, y: -100, down: false };
-      window.addEventListener('mousemove', (e) => {
+      window.addEventListener('pointermove', (e) => {
         if (!canvas) return;
         const r = canvas.getBoundingClientRect();
         mousePos.x = e.clientX - r.left;
@@ -1764,12 +1809,12 @@
             whiteIndex++;
           }
 
-          keyEl.onmousedown = (e) => {
+          keyEl.onpointerdown = (e) => {
             e.preventDefault();
             startNote(note.midi);
           };
-          keyEl.onmouseup = () => stopNote(note.midi);
-          keyEl.onmouseleave = () => stopNote(note.midi);
+          keyEl.onpointerup = () => stopNote(note.midi);
+          keyEl.onpointerleave = () => stopNote(note.midi);
           board.appendChild(keyEl);
         });
 
@@ -2016,7 +2061,7 @@
       }
 
       // Mouse control for paddle & click to fire
-      window.addEventListener('mousemove', (e) => {
+      window.addEventListener('pointermove', (e) => {
         if (!canvas || !isPlaying) return;
         const rect = canvas.getBoundingClientRect();
         const mx = e.clientX - rect.left;
@@ -2164,7 +2209,7 @@
         ctx.fillText('CYBER DEFENSE GRID READY', canvas.width / 2, canvas.height / 2 - 15);
         ctx.font = '11px monospace';
         ctx.fillStyle = '#6b8ba4';
-        ctx.fillText('Click "Start Breach" to bypass Arasaka ICE layers.', canvas.width / 2, canvas.height / 2 + 10);
+        ctx.fillText('Click "Start Breach" to bypass the corporate ICE layers.', canvas.width / 2, canvas.height / 2 + 10);
         ctx.textAlign = 'left';
       }
 
@@ -2327,7 +2372,7 @@
           case 'scan':
             print('Scanning local subnets for hostile ICE nodes...', '#ffaa00');
             setTimeout(() => print('  [NODE 10.0.4.1] :: Port 8080 OPEN (OmniOS Web Server)'), 200);
-            setTimeout(() => print('  [NODE 10.0.4.5] :: Port 443 OPEN (Arasaka Primary Gateway)'), 450);
+            setTimeout(() => print('  [NODE 10.0.4.5] :: Port 443 OPEN (Primary Gateway)'), 450);
             setTimeout(() => print('  [NODE 10.0.4.9] :: Port 22 FIREWALLED (Neural Core)'), 700);
             setTimeout(() => print('Scan finished. 3 active nodes discovered.', '#00ff66'), 900);
             break;
@@ -2355,9 +2400,9 @@
 
           case 'theme':
             const t = (args[0] || '').toLowerCase();
-            if (t.includes('matrix')) document.body.className = 'theme-matrix';
-            else if (t.includes('synth')) document.body.className = 'theme-synthwave';
-            else document.body.className = 'theme-cyberpunk';
+            if (t.includes('matrix')) OmniWM.setTheme('theme-matrix');
+            else if (t.includes('synth')) OmniWM.setTheme('theme-synthwave');
+            else OmniWM.setTheme('theme-cyberpunk');
             print(`Active palette updated to: ${document.body.className}`, '#00ff66');
             break;
 
@@ -2528,12 +2573,12 @@
 
       function setupInteraction() {
         let isDrawing = false;
-        canvas.addEventListener('mousedown', (e) => {
+        canvas.addEventListener('pointerdown', (e) => {
           isDrawing = true;
           drawCell(e);
         });
-        window.addEventListener('mouseup', () => { isDrawing = false; });
-        canvas.addEventListener('mousemove', (e) => {
+        window.addEventListener('pointerup', () => { isDrawing = false; });
+        canvas.addEventListener('pointermove', (e) => {
           if (isDrawing) drawCell(e);
         });
 
@@ -2621,7 +2666,7 @@
 
       // Default Open Windows
       OmniWM.open('win-nexus');
-      OmniWM.open('win-terminal');
+      if (window.innerWidth > 700) OmniWM.open('win-terminal');
     });
   </script>
 </body>
