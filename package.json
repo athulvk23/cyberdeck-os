@@ -5,7 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node tests/engine_test.js"
+    "test": "node tests/engine_test.js && node --test tests/server.test.js"
   },
   "keywords": [
     "cyberpunk",
@@ -16,6 +16,6 @@
     "synthesizer",
     "hacking-game"
   ],
-  "author": "Antigravity Agent",
+  "author": "Athul Viswakumar",
   "license": "MIT"
 }

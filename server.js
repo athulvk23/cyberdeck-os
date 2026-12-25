@@ -4,6 +4,8 @@ const path = require('path');
 const os = require('os');
 
 const PORT = process.env.PORT || 8080;
+// Local only by default; set HOST=0.0.0.0 to share on your network.
+const HOST = process.env.HOST || '127.0.0.1';
 const PUBLIC_DIR = __dirname;
 
 const MIME_TYPES = {
@@ -21,14 +23,9 @@ const MIME_TYPES = {
 };
 
 const server = http.createServer((req, res) => {
-  // Enable CORS
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
-  if (req.method === 'OPTIONS') {
-    res.writeHead(204);
-    res.end();
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.writeHead(405, { 'Content-Type': 'text/plain', Allow: 'GET, HEAD' });
+    res.end('405 Method Not Allowed');
     return;
   }
 
@@ -65,7 +62,14 @@ const server = http.createServer((req, res) => {
   }
 
   // Sanitize and resolve file path
-  let reqPath = req.url.split('?')[0];
+  let reqPath;
+  try {
+    reqPath = decodeURIComponent(req.url.split('?')[0]);
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'text/plain' });
+    res.end('400 Bad Request');
+    return;
+  }
   if (reqPath === '/' || reqPath === '') {
     reqPath = '/index.html';
   }
@@ -73,8 +77,9 @@ const server = http.createServer((req, res) => {
   const safePath = path.normalize(reqPath).replace(/^(\.\.[\/\\])+/, '');
   const filePath = path.join(PUBLIC_DIR, safePath);
 
-  // Security check: ensure path is within PUBLIC_DIR
-  if (!filePath.startsWith(PUBLIC_DIR)) {
+  // Stay inside PUBLIC_DIR, and never serve dotfiles such as .git
+  const relative = path.relative(PUBLIC_DIR, filePath);
+  if (relative.startsWith('..') || relative.split(path.sep).some(part => part.startsWith('.'))) {
     res.writeHead(403, { 'Content-Type': 'text/plain' });
     res.end('403 Forbidden');
     return;
@@ -96,11 +101,11 @@ const server = http.createServer((req, res) => {
   });
 });
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`=======================================================`);
-  console.log(`  OMNIOS CYBERDECK 2088 CORE HOST ONLINE`);
-  console.log(`  Local URL:   http://localhost:${PORT}`);
-  console.log(`  Network:     http://0.0.0.0:${PORT}`);
-  console.log(`  Telemetry:   http://localhost:${PORT}/api/sysinfo`);
-  console.log(`=======================================================`);
-});
+if (require.main === module) {
+  server.listen(PORT, HOST, () => {
+    console.log(`OmniOS Cyberdeck 2088 online: http://localhost:${PORT}`);
+    console.log(`Telemetry: http://localhost:${PORT}/api/sysinfo`);
+  });
+}
+
+module.exports = server;
